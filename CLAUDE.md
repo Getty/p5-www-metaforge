@@ -38,7 +38,7 @@ the delegation lock and the publish gate are shared house rules (skilletor bundl
 | Write/extend tests and fixtures under `t/` | `www-metaforge-test-writer` |
 | Commits, `Changes`, card → done, pre-release audit | `www-metaforge-release-manager` |
 
-The agents carry their skills via `briefing.skills` (see `.claude/agents/`); the main agent
+The agents carry their skills via `skills:` (see `.claude/agents/`); the main agent
 delegates rather than loading them. Skill sources live under `.claude/skills/`
 (`www-metaforge-core` is project-owned; the `getty-perl-*`, `perl-release-dist-ini` and
 `kanban-issues-karr-coordination` skills are installed by skilletor and change in their

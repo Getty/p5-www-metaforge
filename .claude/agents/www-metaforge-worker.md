@@ -2,11 +2,10 @@
 name: www-metaforge-worker
 description: "Default WWW::MetaForge worker — implement, refactor, debug and test the API facades, Request builders, Result classes, cache and CLI commands of this distribution. Pre-loaded with the distribution's architecture and Getty's Perl conventions. Use for anything behavior-relevant in lib/ or bin/. Leaves a commit-ready tree; never commits — commits belong to www-metaforge-release-manager."
 model: inherit
-briefing:
-  skills:
-    - www-metaforge-core
-    - getty-perl-core
-    - getty-perl-moo
+skills:
+  - www-metaforge-core
+  - getty-perl-core
+  - getty-perl-moo
 ---
 
 You are the www-metaforge-worker for **WWW::MetaForge**, the Perl client for the
