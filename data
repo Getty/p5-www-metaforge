@@ -1,0 +1,31 @@
+---
+class: standard
+completed: 2026-12-04T19:32:16Z
+created: 2026-12-04T19:25:13Z
+id: 52
+priority: high
+started: 2026-12-04T19:32:16Z
+status: done
+tags:
+- tests
+- smoke
+title: 't/17 compares float coordinates as strings: red on long double and quadmath
+  perls'
+updated: 2026-12-04T19:32:16Z
+---
+
+On a perl whose NV is long double or __float128 (bin/smoke --perl ld,quadmath, like CPAN smokers on x86_64-linux-ld / -quadmath), t/17-arcraiders-result-map-marker.t fails 2 of 11:
+
+    Failed test 'lng'   got: '4710.144568855686'  expected: '4710.14456885569'
+    Failed test 'lat'   got: '1898.8731981989797' expected: '1898.87319819898'
+    (same for x, y and the coordinates method)
+
+The fixture holds the JSON number 4710.144568855686. A perl with a double NV prints it with 15 significant digits, so the test's literal matches by accident. A wider NV prints more digits, and `is` compares strings.
+
+Done when:
+- The coordinate checks compare numbers, not their string form: within a small tolerance, or against the fixture's own digits with ==, whichever holds on double, long double and quadmath. Check the other tests for the same pattern (`is` on a float from a fixture) and fix those too.
+- The library is unchanged unless it turns out to format or round the values itself.
+- The suite passes on a normal perl. The hub reruns bin/smoke --perl ld,quadmath p5-www-metaforge (you can run it too; it builds the image on first use).
+- Changes: one line under {{$NEXT}} for users (the tests pass on perls with a long double or quadmath NV), with no card number.
+
+Fix in ea947fb on ct-1204g: t/17 coordinates compared with a 1e-9 tolerance. Other float literals in t/ (3657.3, 2040.55, 3312.858, weights) have <=15 digits, unaffected. lib unchanged (no formatting/rounding). Not red-reproducible on a double NV; hub runs bin/smoke ld,quadmath.
