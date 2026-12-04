@@ -27,6 +27,7 @@ open my $fh, '<', $cpanfile or die "cannot read $cpanfile: $!";
 my %runtime;
 my %runtime_version;
 my %test;
+my %test_version;
 my $in_test = 0;
 while (my $line = <$fh>) {
   if ($line =~ /^\s*on\s+test\s*=>\s*sub\s*\{/) {
@@ -38,7 +39,10 @@ while (my $line = <$fh>) {
     next;
   }
   next unless $line =~ /^\s*requires\s+'([^']+)'(?:\s*,\s*'([^']+)')?/;
-  if ($in_test) { $test{$1} = 1 }
+  if ($in_test) {
+    $test{$1} = 1;
+    $test_version{$1} = $2 if defined $2;
+  }
   else {
     $runtime{$1} = 1;
     $runtime_version{$1} = $2 if defined $2;
@@ -82,5 +86,12 @@ for my $module (@runtime) {
 for my $module (@test) {
   ok($test{$module}, "$module is a declared test prerequisite");
 }
+
+# The tests run subtests without a plan of their own; the implicit
+# done_testing() there arrived in Test::More 0.96. perl 5.12 ships 0.94, so
+# the version is declared.
+my $test_more = $test_version{'Test::More'};
+cmp_ok(defined $test_more ? $test_more : 0, '>=', 0.96,
+  'cpanfile asks for Test::More 0.96, the first with subtests without a plan');
 
 done_testing;
