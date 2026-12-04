@@ -154,7 +154,7 @@ sub from_hashref {
   my $quests = $api->quests(search => 'Celeste');
   for my $quest (@$quests) {
       say $quest->name;
-      say "  " . $_ for $quest->objectives->@*;
+      say "  " . $_ for @{ $quest->objectives };
   }
 
 =head1 DESCRIPTION

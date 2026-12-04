@@ -175,7 +175,7 @@ sub from_hashref {
   my $trials = $api->weekly_trials;
   for my $trial (grep { $_->is_active } @$trials) {
       say $trial->name;
-      say '  on ', join(', ', $trial->map_names->@*) if $trial->map_names->@*;
+      say '  on ', join(', ', @{ $trial->map_names }) if @{ $trial->map_names };
   }
 
 =head1 DESCRIPTION

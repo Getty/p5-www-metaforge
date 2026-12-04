@@ -68,7 +68,7 @@ sub _print_station {
   _print_field("ID", $station->id);
   _print_field("Max Level", $station->max_level);
 
-  for my $level ($station->levels->@*) {
+  for my $level (@{ $station->levels }) {
     printf "\nLevel %d\n", $level->number;
     my $unlock   = $level->unlock_requirements;
     my $required = $level->required_items;

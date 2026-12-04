@@ -70,7 +70,7 @@ sub is_active_now {
   my ($self) = @_;
   my $now = DateTime->now(time_zone => 'UTC');
 
-  for my $slot ($self->times->@*) {
+  for my $slot (@{ $self->times }) {
     return 1 if $slot->contains($now);
   }
   return 0;
@@ -81,7 +81,7 @@ sub next_time {
   my ($self) = @_;
   my $now = DateTime->now(time_zone => 'UTC');
 
-  my @sorted = sort { $a->start <=> $b->start } $self->times->@*;
+  my @sorted = sort { $a->start <=> $b->start } @{ $self->times };
 
   # Find next slot that starts after now. The API sends absolute times for
   # a fixed window, so there is no wrap-around to an earlier slot.
@@ -97,7 +97,7 @@ sub current_slot {
   my ($self) = @_;
   my $now = DateTime->now(time_zone => 'UTC');
 
-  for my $slot ($self->times->@*) {
+  for my $slot (@{ $self->times }) {
     return $slot if $slot->contains($now);
   }
   return undef;

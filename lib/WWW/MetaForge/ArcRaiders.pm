@@ -42,7 +42,7 @@ use WWW::MetaForge::ArcRaiders::Result::MapMarker;
 
     # What the next Gunsmith level takes
     my ($gunsmith) = grep { $_->id eq 'weapon-bench' } @{ $api->hideout };
-    say "$_->{quantity}x $_->{id}" for $gunsmith->level(2)->required_items->@*;
+    say "$_->{quantity}x $_->{id}" for @{ $gunsmith->level(2)->required_items };
 
     # This week's trials
     say $_->name for grep { $_->is_active } @{ $api->weekly_trials };
@@ -599,7 +599,7 @@ sub ermal {
 =method ermal
 
     my $ermal = $api->ermal;
-    for my $offer ($ermal->offers->@*) {
+    for my $offer (@{ $ermal->offers }) {
         say $offer->{offer_title};
     }
 

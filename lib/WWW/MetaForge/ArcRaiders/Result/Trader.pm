@@ -33,7 +33,7 @@ sub from_hashref {
 
 sub find_item {
   my ($self, $item_name) = @_;
-  for my $item ($self->inventory->@*) {
+  for my $item (@{ $self->inventory }) {
     return $item if lc($item->{name} // '') eq lc($item_name);
   }
   return undef;

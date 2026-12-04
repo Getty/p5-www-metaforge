@@ -52,7 +52,7 @@ sub from_hashref {
 
   my ($gunsmith) = grep { $_->id eq 'weapon-bench' } @{ $api->hideout };
   my $level = $gunsmith->level(2);
-  for my $req ($level->required_items->@*) {
+  for my $req (@{ $level->required_items }) {
       printf "%dx %s\n", $req->{quantity}, $req->{id};
   }
 

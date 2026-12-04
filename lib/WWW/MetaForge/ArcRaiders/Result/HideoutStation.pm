@@ -54,7 +54,7 @@ sub from_hashref {
 
 sub level {
   my ($self, $number) = @_;
-  my ($level) = grep { $_->number == $number } $self->levels->@*;
+  my ($level) = grep { $_->number == $number } @{ $self->levels };
   return $level;
 }
 
@@ -69,7 +69,7 @@ sub level {
 
   # What does level 3 of the Gunsmith take?
   my ($gunsmith) = grep { $_->id eq 'weapon-bench' } @$stations;
-  for my $req ($gunsmith->level(3)->required_items->@*) {
+  for my $req (@{ $gunsmith->level(3)->required_items }) {
       printf "%dx %s\n", $req->{quantity}, $req->{id};
   }
 

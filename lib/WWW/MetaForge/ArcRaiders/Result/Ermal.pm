@@ -42,10 +42,10 @@ sub from_hashref {
 =head1 SYNOPSIS
 
   my $ermal = $api->ermal;
-  for my $offer ($ermal->offers->@*) {
+  for my $offer (@{ $ermal->offers }) {
       printf "%s: %d coins\n", $offer->{offer_title}, $offer->{coin_cost};
   }
-  for my $service ($ermal->permanent_services->@*) {
+  for my $service (@{ $ermal->permanent_services }) {
       say $service->{name};
   }
 

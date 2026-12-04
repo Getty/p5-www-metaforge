@@ -56,7 +56,7 @@ sub _print_trials {
 
   for my $trial (@$trials) {
     my $line = $trial->name;
-    $line = sprintf('%-55s  %s', $line, join(', ', $trial->map_names->@*)) if $trial->map_names->@*;
+    $line = sprintf('%-55s  %s', $line, join(', ', @{ $trial->map_names })) if @{ $trial->map_names };
     print "  $line\n";
   }
 }

@@ -127,6 +127,8 @@ Revision history for WWW-MetaForge
    repository links are under COMMUNITY, SUPPORT is generated once
  - Fix the POD and the usage messages of the commands naming the program
    arcraiders: they name metaforge-arcraiders, the name it is installed under
+ - Fix WWW::MetaForge::ArcRaiders and metaforge-arcraiders not compiling on
+   perl 5.10 to 5.22 (syntax error near "->@*")
 
 0.002     2026-01-11 04:45:55Z
 
