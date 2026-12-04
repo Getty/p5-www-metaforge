@@ -14,6 +14,14 @@ open my $fh, '<:raw', $fixture_file or die "Cannot open $fixture_file: $!";
 my $json = do { local $/; <$fh> };
 close $fh;
 
+# The coordinates are floats. A perl with a long double or quadmath NV prints
+# more digits than a double one, so compare as numbers within a tolerance.
+sub near {
+  my ($got, $want, $name) = @_;
+  return ok(defined $got && abs($got - $want) < 1e-9, $name)
+    || diag("got $got, expected $want");
+}
+
 my $data = decode_json($json);
 ok($data->{allData}, 'Fixture has allData');
 is(scalar @{$data->{allData}}, 8, 'Fixture has 8 markers');
@@ -35,10 +43,10 @@ subtest 'arc/bastion marker' => sub {
   is($bastion->instanceName, undef, 'instanceName is null');
 
   # Coordinates (lng -> x, lat -> y)
-  is($bastion->lng, 4710.14456885569, 'lng');
-  is($bastion->lat, 1898.87319819898, 'lat');
-  is($bastion->x, 4710.14456885569, 'x comes from lng');
-  is($bastion->y, 1898.87319819898, 'y comes from lat');
+  near($bastion->lng, 4710.144568855686, 'lng');
+  near($bastion->lat, 1898.8731981989797, 'lat');
+  near($bastion->x, 4710.144568855686, 'x comes from lng');
+  near($bastion->y, 1898.8731981989797, 'y comes from lat');
 
   is($bastion->behindLockedDoor, 0, 'not behind locked door');
   is($bastion->eventConditionMask, 1, 'eventConditionMask correct');
@@ -108,8 +116,10 @@ subtest 'coordinates method' => sub {
   my $coords = $marker->coordinates;
 
   is(ref $coords, 'HASH', 'coordinates returns hashref');
-  is_deeply($coords, { x => 4710.14456885569, y => 1898.87319819898, z => 2147483647 },
-    'coordinates are lng, lat and zlayers');
+  is_deeply([sort keys %$coords], [qw(x y z)], 'coordinates has x, y and z');
+  near($coords->{x}, 4710.144568855686, 'coordinates x is lng');
+  near($coords->{y}, 1898.8731981989797, 'coordinates y is lat');
+  is($coords->{z}, 2147483647, 'coordinates z is the zlayers');
 };
 
 subtest 'boolean behindLockedDoor coercion' => sub {
