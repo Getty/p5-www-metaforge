@@ -1,0 +1,89 @@
+---
+claimed_at: 2026-12-04T11:16:14Z
+claimed_by: ct-1204
+class: standard
+completed: 2026-12-04T11:16:14Z
+created: 2026-12-04T09:01:29Z
+id: 51
+priority: high
+started: 2026-12-04T11:16:14Z
+status: done
+tags:
+- cpantesters
+- tests
+title: '0.002 CPAN Testers: the FAIL reports of WWW-MetaForge 0.002'
+updated: 2026-12-04T11:16:14Z
+---
+
+WWW-MetaForge 0.002 on CPAN Testers (2026-12-04): 200 FAIL, 245 PASS. The causes below are grouped by the first failing file and its first message; they are leads, not findings.
+
+Groups (count, first failing file :: first message; perl/OS):
+ 94x t/00-load.t :: Array found where operator expected at …/WWW/MetaForge/ArcRaiders/Result/Trader.pm line 55, at end of line
+     5.10.1/freebsd, 5.10.1/linux, 5.14.0/openbsd(2), 5.14.1/openbsd, 5.14.2/openbsd, 5.14.3/linux(2), 5.14.3/openbsd, 5.14.4/freebsd, 5.14.4/linux(5), 5.14.4/openbsd, 5.16.0/linux(3), 5.16.0/openbsd(2), 5.16.0/solaris(2), 5.16.1/linux(2), 5.16.1/openbsd, 5.16.1/solaris(2), 5.16.2/linux(2), 5.16.2/openbs
+ 90x t/10-arcraiders-api.t :: at t/10-arcraiders-api.t line N.
+     5.24.0/linux(2), 5.24.1/linux, 5.28.0/linux(3), 5.28.1/linux(6), 5.28.2/linux(5), 5.28.3/linux(6), 5.30.0/linux(6), 5.30.1/linux(4), 5.32.1/linux(2), 5.40.3/linux(2), 5.43.10/midnightbsd(2), 5.43.10/netbsd, 5.43.11/midnightbsd, 5.43.11/netbsd(4), 5.43.12/midnightbsd, 5.43.12/netbsd, 5.43.3/linux, 5.
+ 11x t/00-load.t :: Array found where operator expected at …/WWW/MetaForge/ArcRaiders/Result/Trader.pm line 55, near "->@*"
+     5.22.2/freebsd, 5.22.2/linux(3), 5.22.3/freebsd, 5.22.3/linux(2), 5.22.4/linux(4)
+  3x t/10-arcraiders-api.t :: Array found where operator expected at …/WWW/MetaForge/ArcRaiders/Result/Trader.pm line 55, at end of line
+     5.14.3/openbsd, 5.14.4/openbsd, 5.18.1/openbsd
+  1x t/00-load.t :: Backslash found where operator expected at …/WWW/MetaForge/Cache.pm line N, near "$endpoint\"
+     5.8.9/freebsd
+  1x t/30-cli.t :: at t/30-cli.t line 62.
+     5.38.2/freebsd
+
+Coordinator's reading: t/00-load.t (105x): lib/WWW/MetaForge/ArcRaiders/Result/Trader.pm uses postfix dereference (->@*, perl 5.24) and no minimum perl is declared: declare the real floor (or write it for an older perl). t/10-arcraiders-api.t (90x): the test calls the live API ("501 Protocol scheme 'https' is not supported (LWP::Protocol::https not installed)") -- an offline test must not need the network; mock it, or move the live part to xt/live. t/30-cli.t on FreeBSD 5.38.2 (1x).
+
+Commits on main since 0.002 that touch a failing test file (may already cover a cause; confirm against the reports):
+t/10-arcraiders-api.t
+  70b74e4 Fit the event timers to the events-schedule format
+  4ef70b1 Align map markers with the live API
+  1e7518f Add the Pendola Pass map
+t/30-cli.t
+  2112ff7 Say in the tests what holds, without card numbers
+  0b93fb4 Add --region to the events and event commands, list only current runs (k36)
+  5676f28 Fix POD and usage messages naming the program arcraiders (k32)
+t/00-load.t
+  6e4e15e Add the hideout stations and the weekly trials
+  cdc6892 Add Ermal from the traders response
+t/15-arcraiders-result-trader.t
+  cdc6892 Add Ermal from the traders response
+  cddf24e refactor(Trader): align with live API - inventory item fields
+t/16-arcraiders-result-event-timer.t
+  70b74e4 Fit the event timers to the events-schedule format
+t/18-arcraiders-pagination.t
+  5cf4a38 Align items with the live API
+  c77b29b Fix offline test hang: make MockUA page-aware (karr #4)
+t/19-arcraiders-requirements.t
+  5cf4a38 Align items with the live API
+  5a8b2b3 Realign Result::Item and CLI with live /items response (karr #6)
+t/01-cache.t
+  a232bb0 Write the cache UTF-8 encoded once, add Cache get_entry (k35, k31)
+t/12-arcraiders-result-item.t
+  5cf4a38 Align items with the live API
+  dd28a45 Expose used_in on items
+  ab47840 refactor(Item): align with live API - use item_type, value, stat_block
+t/13-arcraiders-result-arc.t
+  ec2b512 Align arcs and quests with the live API
+  526730a refactor(Arc): align with live API - simplified fields
+t/14-arcraiders-result-quest.t
+  ec2b512 Align arcs and quests with the live API
+  2619941 Add Result::Quest guide_url, matching the live API (karr #10)
+  0c7d107 Fix Result::Quest::from_hashref reading camelCase keys (karr #8)
+t/17-arcraiders-result-map-marker.t
+  4ef70b1 Align map markers with the live API
+t/20-gamemapdata.t
+  4ef70b1 Align map markers with the live API
+
+Done: every cause either fixed here (test red before, green after) or shown to be fixed on main already (name the commit) or a genuine platform limit (skip with reason, only there). Full suite green.
+
+WIP ct-1204: Berichte gelesen. Ursachen: (1) ->@* in lib (perl 5.24) – 5.10.1–5.22 FAIL; (2) 5.8.9: // (perl 5.10) ohne deklarierten Boden; (3) t/10 Map-Daten über eigenen UA von GameMapData ins Netz (501, LWP::Protocol::https fehlt) – auf main durch d5b5810 behoben, wird belegt; (4) FreeBSD 5.38.2 t/30-cli: Smoker kaputt (Unicode::LineBreak XS gegen libthai ohne LIBTHAI_0.1, MooX::Options lädt nicht) – keine Änderung. Entscheidung: ->@* (8 Code-Stellen, Codebasis nutzt sonst @{ } 36x) als @{ } schreiben, Boden perl 5.010 deklarieren (perlver: lib braucht 5.10 wegen //).
+
+WIP ct-1204: Ursache 1 (->@*, 5.10.1–5.22, 108+3 Berichte) committet: 4d0b47f 'Write the dereferences in lib for perl 5.10 (k51)'. 15 Stellen (8 Code, 7 POD) als @{ }; t/64-no-postfix-deref.t war gegen altes lib rot (15 Treffer), jetzt grün; volle Suite grün (49 Dateien, 466 Tests). Ursache 3 (t/10, 90 Berichte) auf main durch d5b5810 behoben: mit dem 0.002-Builder von game_map_data (ohne ua) sind t/43 und t/10 rot ('MockUA: network access blocked … game-map-data?mapID=dam'), auf main grün.
+
+Entscheidung Boden (Worker, gemessen): requires 'perl', '5.010'. perlver über lib: 5.10 (// in Cache.pm u. a.); perl:5.8 im Container: '//' ist Syntaxfehler (wie im 5.8.9-Bericht, Cache.pm). Nicht 5.012, obwohl Getopt::Long::Descriptive (Dep von MooX::Options) ab 0.110 perl 5.012 verlangt und ein frisches cpanm auf 5.10 dort abbricht: der Boden einer Dep steht in deren META und der Toolchain meldet ihn selbst; unser Code läuft auf 5.10, und die 5.10.1-Smoker von 0.002 hatten MooX::Options schon installiert (älteres GLD) – dort wird es PASS statt NA. Beleg: Container perl:5.10 mit GLD 0.109 (letzte Version für 5.10.1) + installdeps + prove -lr t/ (Ergebnis folgt).
+
+Entscheidung Boden revidiert (gemessen): requires 'perl', '5.012', nicht 5.010. Container perl:5.10: cpanm --installdeps bricht ab, Getopt::Long::Descriptive 0.117: 'Perl v5.12.0 required--this is only v5.10.1'; laut metacpan verlangen GLD (ab 0.110), Sub::Exporter 0.992 und Data::OptList 0.115 – alle aus der MooX::Options-Kette der CLI – perl 5.012; selbst GLD 0.109 bricht an seinen Deps ab. Unser lib-Code läuft auf 5.10 (Container: alle Nicht-CLI-Tests grün), installierbar ist die Dist dort aus dem heutigen CPAN aber nicht. Container perl:5.12 (installdeps ohne Eingriff): alles grün bis auf t/60 – 'package Stub::UA { }' ist perl 5.14; mit wenig Aufwand als '{ package Stub::UA; … }' geschrieben statt Boden 5.14. perl:5.8: '//' Syntaxfehler. Changes-Eintrag von 4d0b47f neutral auf 'perls older than 5.24' umformuliert.
+
+Abschluss ct-1204 (Branch ct-1204, Basis main 1ff7375, kein Rebase nötig). (1) ->@*, 5.10.1–5.22 (94+11+3 Berichte): behoben, 4d0b47f; t/64 rot→grün. (2) 5.8.9 '//' (1): behoben durch Boden, 79f2a04 'Declare perl 5.012 as the minimum version' (t/cpanfile.t rot→grün, t/60 für 5.12 geschrieben; Container perl:5.12.5 installdeps+prove -lr t/ grün, 49 Dateien/467 Tests; perl:5.10 bricht in der MooX::Options-Kette ab, perl:5.8 an '//'; dzil build: META perl 5.012). (3) t/10 Live-API (90): auf main behoben, d5b5810 (belegt, s. o.). (4) FreeBSD 5.38.2 t/30-cli (1): Smoker kaputt – Unicode::LineBreak-XS findet LIBTHAI_0.1 in libthai.so.0 nicht, MooX::Options lädt dort nicht; MooX::Options war im 0.002-META deklariert und installiert; keine Änderung, kein Skip. Lokal prove -lr t/: 49 Dateien, 467 Tests, PASS (t/50 Opt-in-Live übersprungen). Also found: t/ nutzt subtest ohne Plan, cpanfile verlangt Test::More ohne Version (perl 5.12 bringt 0.94 mit); in den Containern kam 1.302226 transitiv, ob 0.94 reicht, ist ungeprüft. Also found: Changes Zeilen 119 und 122 (älter) sind länger als 78 Spalten.
+
+Also-found Test::More done in 3bffcd3: cpanfile on test now requires Test::More 0.96 (subtests without a plan need it, the implicit done_testing() arrived in 0.96; perl 5.12 ships 0.94 per Module::CoreList). t/cpanfile.t records the test-phase versions and asserts Test::More >= 0.96: red against the old cpanfile (0 < 0.96), green after. Modeled on p5-www-ardb 638b52d; no Changes entry, Changes names no test prereqs. Suite offline: prove -lr t/ 49 files, 468 tests, PASS (t/50 live test skipped: WWW_METAFORGE_USE_LIVE_API unset). Old Changes lines over 78 cols left as they are. main unmoved (1ff7375), no rebase. Card stays in review.
