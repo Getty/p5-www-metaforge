@@ -22,7 +22,8 @@ my $known_id = $fixture->{data}[0]{id};
 
 # A UA that answers with a fixed status for the requests its rule matches
 # (a regex on the request URI) and with the MockUA answer for all others.
-package Stub::UA {
+{
+  package Stub::UA;
   sub new {
     my ($class, %args) = @_;
     return bless { %args, inner => MockUA->new(fixtures_dir => $dir) }, $class;

@@ -1,3 +1,4 @@
+requires 'perl', '5.012';
 
 requires 'DateTime';
 requires 'Digest::MD5';

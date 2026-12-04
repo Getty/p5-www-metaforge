@@ -128,7 +128,9 @@ Revision history for WWW-MetaForge
  - Fix the POD and the usage messages of the commands naming the program
    arcraiders: they name metaforge-arcraiders, the name it is installed under
  - Fix WWW::MetaForge::ArcRaiders and metaforge-arcraiders not compiling on
-   perl 5.10 to 5.22 (syntax error near "->@*")
+   perls older than 5.24 (syntax error near "->@*")
+ - Declare perl 5.12 as the minimum version, so the installer of an older
+   perl says so; the prerequisites of the command-line interface need it
 
 0.002     2026-01-11 04:45:55Z
 
