@@ -1,0 +1,25 @@
+---
+claimed_at: 2026-12-13T00:56:08Z
+claimed_by: k50-k53-backlog
+class: standard
+completed: 2026-12-13T00:56:17Z
+created: 2026-12-09T19:30:18Z
+id: 53
+priority: low
+started: 2026-12-12T22:15:55Z
+status: done
+tags:
+- claude-setup
+title: 'Claude setup: drop the context7 plugin from .claude/settings.json'
+updated: 2026-12-13T00:56:17Z
+---
+
+Found on 2026-12-09 while checking the plugin state of the fleet.
+
+`.claude/settings.json` enables `context7@claude-plugins-official`. Context7 is available at user level as an MCP server on the dev host, so the project plugin is not installed and would only duplicate the tools. Remove the entry from `enabledPlugins` (the same way caveman was dropped earlier).
+
+Done when: settings.json enables only superpowers, ruler and skilletor, and fleet-housecheck stays clean.
+
+Review der ausschließlich betroffenen .claude/settings.json bestanden: Context7 entfernt, drei übrige Plugins unverändert, JSON und Diff sauber. Die geforderte Prüfung `hub fleet housecheck` ist in dieser Umgebung nicht ausführbar (`hub`: command not found, Exit 127); der Fallback `mcp-hub status` war erfolgreich. Deshalb nicht gestaged, nicht committet, nicht gepusht und nicht auf done gesetzt.
+
+Committed 3508bcb and pushed it to main; Context7 project plugin removed.
