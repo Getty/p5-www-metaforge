@@ -1,0 +1,23 @@
+---
+claimed_at: 2026-12-15T02:04:45Z
+claimed_by: www-metaforge-worker
+class: standard
+completed: 2026-12-15T02:04:45Z
+created: 2026-12-15T01:25:46Z
+id: 54
+priority: high
+started: 2026-12-15T01:27:50Z
+status: done
+tags:
+- release
+title: 'Release as 0.100: the result classes change incompatibly'
+updated: 2026-12-15T02:04:45Z
+---
+
+The next release changes the ARC Raiders result classes incompatibly (see the NEXT section of Changes), so it goes out as 0.100 instead of 0.003. Raise every $VERSION in lib/ and bin/ to 0.100 and make the incompatible change the first entry of the NEXT section, worded so a user sees what to adapt (which attributes are gone, renamed or new). Done: all version strings say 0.100, Changes leads with the incompatible change, the suite and dzil test --release are green.
+
+2026-12-15 01:38 All 35 $VERSION in lib/ and bin/ now 0.100; Changes leads with INCOMPATIBLE entry (Item/Arc/Quest/Trader/EventTimer/MapMarker attribute diff vs 0.002). prove -lr t/ 49 files/468 tests PASS, dzil build WWW-MetaForge-0.100, dzil test --release PASS. Not committed (worker never commits): release-manager commits. Also found: Changes lines 144 and 147 exceed 78 columns (pre-existing, untouched).
+
+ready for review, uncommitted
+
+2026-12-15 01:41 Committed as dd4ecce (version 0.100, Changes INCOMPATIBLE entry)
