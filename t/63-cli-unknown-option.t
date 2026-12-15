@@ -1,7 +1,9 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
+use utf8;
 use Test::More;
+use Encode qw(decode FB_CROAK);
 use File::Temp qw(tempdir);
 use FindBin;
 use JSON::MaybeXS qw(decode_json);
@@ -94,6 +96,26 @@ for my $case (@rejected) {
     unlike($stderr, qr/\bat \S+ line \d+/, 'no perl warning or stack trace');
   };
 }
+
+subtest 'a UTF-8 unknown option before the command is reported as UTF-8' => sub {
+  my ($stdout, $stderr, $exit, $requests) = run_bin('--nöpe', 'items');
+  is($exit, 1, 'exit 1');
+  is($stdout, '', 'nothing on STDOUT');
+  is($requests, 0, 'no API request was made');
+  my $message = eval { decode('UTF-8', $stderr, FB_CROAK) };
+  is($@, '', 'STDERR is valid UTF-8');
+  like($message // '', qr/nöpe/, 'decoded STDERR names the option');
+};
+
+subtest 'a UTF-8 unknown option after the command is reported as UTF-8' => sub {
+  my ($stdout, $stderr, $exit, $requests) = run_bin('items', '--nöpe');
+  is($exit, 1, 'exit 1');
+  is($stdout, '', 'nothing on STDOUT');
+  is($requests, 0, 'no API request was made');
+  my $message = eval { decode('UTF-8', $stderr, FB_CROAK) };
+  is($@, '', 'STDERR is valid UTF-8');
+  like($message // '', qr/nöpe/, 'decoded STDERR names the option');
+};
 
 subtest 'an unknown option before the command points to --help' => sub {
   my ($stdout, $stderr, $exit) = run_bin('--nope', 'items');

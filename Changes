@@ -156,6 +156,9 @@ Revision history for WWW-MetaForge
    perls older than 5.24 (syntax error near "->@*")
  - Declare perl 5.12 as the minimum version, so the installer of an older
    perl says so; the prerequisites of the command-line interface need it
+ - Fix the error for an unknown option with a non-ASCII name, `--nöpe`,
+   reaching STDERR as a single Latin-1 byte: the output layers are now set
+   before the options are parsed, so the message is UTF-8
 
 0.002     2026-01-11 04:45:55Z
 

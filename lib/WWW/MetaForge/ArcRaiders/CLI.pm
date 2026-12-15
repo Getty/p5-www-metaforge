@@ -64,6 +64,10 @@ C<WWW_METAFORGE_ARCRAIDERS_JSON> environment variable.
 =cut
 
 before new_with_cmd => sub {
+  my ($class) = @_;
+  # the option parsers below report an unknown option, with its name decoded
+  # to characters, on STDERR before any command runs prepare_output
+  $class->prepare_output;
   # perl decoded @ARGV itself under -CA or PERL_UNICODE=A
   return if ${^UNICODE} & 32;
   @ARGV = map {
@@ -83,7 +87,9 @@ Decodes C<@ARGV> from UTF-8 before L<MooX::Cmd> and L<MooX::Options> read
 it, so command arguments and option values are character strings like the
 names in the API data: C<quest "CelesteE<0x2019>s Journals"> finds the quest. An
 argument that is not valid UTF-8 croaks. When perl has decoded C<@ARGV>
-already (C<-CA>, or C<A> in C<PERL_UNICODE>) it is left as it is.
+already (C<-CA>, or C<A> in C<PERL_UNICODE>) it is left as it is. It also
+calls L</prepare_output> first, so the error for an unknown option, which
+names the option as characters, reaches C<STDERR> as UTF-8.
 
 =cut
 
