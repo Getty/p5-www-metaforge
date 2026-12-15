@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::CLI::Cmd::Map;
 # ABSTRACT: Show map markers for a single ARC Raiders map
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use Moo;
 use MooX::Cmd;
 use MooX::Options;

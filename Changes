@@ -2,6 +2,30 @@ Revision history for WWW-MetaForge
 
 {{$NEXT}}
 
+ - INCOMPATIBLE: the ARC Raiders result classes follow the live API, so
+   code reading result attributes must be adapted. This release is 0.100
+   instead of 0.003 for that reason. Attributes in the old names are gone
+   unless listed as renamed:
+   - Item: renamed category to item_type, base_value to value, stats to
+     stat_block, crafting_requirements to components, recycle_yield to
+     recycle_components, last_updated to updated_at. Removed slug and
+     compatible_with. New: loadout_slots, icon, workbench, flavor_text,
+     subcategory, shield_type, loot_area, ammo_type, article, guide_url,
+     guide_links, locations, cosmetic, unlocks_weapon, recycle_from, mods,
+     dropped_by, relationships, created_at
+   - Arc: renamed last_updated to updated_at. Removed type, maps,
+     duration, cooldown, xp_reward, coin_reward. New: icon, image, data,
+     created_at
+   - Quest: renamed xp_reward to xp, last_updated to updated_at. Removed
+     type, reputation_reward, next_quest, prev_quest. New: granted_items,
+     created_at, locations, marker_category, image, guide_links,
+     guide_url, trader_name, sort_order, position, additional_rewards,
+     manifest
+   - Trader: removed description, location, last_refresh; only name and
+     inventory remain, and the inventory entries carry the API's own item
+     fields
+   - EventTimer: new region
+   - GameMapData MapMarker: new community, route_id, source_id
  - Tests pass on perls whose NV is a long double or quadmath, too
  - Add the Pendola Pass map (pendola-pass) to maps and map_display_names
  - Item: expose the API's used_in list, the items this item is a component of

@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::CLI::Cmd::Trials;
 # ABSTRACT: Show the weekly trials from the ARC Raiders API
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use Moo;
 use MooX::Cmd;
 use MooX::Options;

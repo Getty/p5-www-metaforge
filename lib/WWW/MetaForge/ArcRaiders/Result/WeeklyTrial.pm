@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::Result::WeeklyTrial;
 # ABSTRACT: Weekly trial result object
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use Moo;
 use Types::Standard qw(Str Int Num Bool ArrayRef HashRef Maybe);
 use namespace::clean;

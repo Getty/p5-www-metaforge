@@ -1,6 +1,6 @@
 package WWW::MetaForge::Cache;
 # ABSTRACT: File-based caching for MetaForge APIs
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 
 use Moo;
 use Path::Tiny;

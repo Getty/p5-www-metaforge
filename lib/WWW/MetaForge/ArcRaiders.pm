@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders;
 # ABSTRACT: Perl client for the MetaForge ARC Raiders API
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 
 use Moo;
 use LWP::UserAgent;

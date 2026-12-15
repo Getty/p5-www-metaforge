@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::Result::Trader;
 # ABSTRACT: Trader result object
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use Moo;
 use Types::Standard qw(Str ArrayRef HashRef);
 use namespace::clean;

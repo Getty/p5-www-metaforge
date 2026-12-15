@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::Result::HideoutStation;
 # ABSTRACT: Hideout station result object
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use Moo;
 use Types::Standard qw(Str Int ArrayRef HashRef InstanceOf);
 use WWW::MetaForge::ArcRaiders::Result::HideoutStation::Level;

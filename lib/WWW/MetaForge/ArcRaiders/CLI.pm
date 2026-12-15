@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::CLI;
 # ABSTRACT: CLI application for MetaForge ARC Raiders API
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 
 use Moo;
 use WWW::MetaForge::ArcRaiders;

@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::Result::WeeklyTrialWindow;
 # ABSTRACT: Window times from the weekly trials response
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use Moo;
 use Types::Standard qw(Int HashRef);
 use namespace::clean;

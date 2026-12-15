@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::CLI::Cmd::Arcs;
 # ABSTRACT: List ARCs from the ARC Raiders API
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use Moo;
 use MooX::Cmd;
 use MooX::Options;

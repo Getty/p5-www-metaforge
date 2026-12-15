@@ -1,6 +1,6 @@
 package WWW::MetaForge;
 # ABSTRACT: Perl client for MetaForge gaming APIs
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use strict;
 use warnings;
 

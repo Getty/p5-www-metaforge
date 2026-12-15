@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::Result::HideoutStation::Level;
 # ABSTRACT: One upgrade level of a hideout station
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use Moo;
 use Types::Standard qw(Str Int ArrayRef HashRef);
 use namespace::clean;

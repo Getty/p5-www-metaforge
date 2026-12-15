@@ -1,6 +1,6 @@
 package WWW::MetaForge::ArcRaiders::Result::Ermal;
 # ABSTRACT: Ermal's offers and permanent services from the traders response
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 use Moo;
 use Types::Standard qw(Str ArrayRef HashRef Maybe);
 use namespace::clean;

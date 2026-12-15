@@ -2,7 +2,7 @@
 # ABSTRACT: CLI for the MetaForge ARC Raiders API
 # PODNAME: metaforge-arcraiders
 
-our $VERSION = '0.003';
+our $VERSION = '0.100';
 
 use strict;
 use warnings;
