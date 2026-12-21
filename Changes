@@ -1,164 +1,45 @@
 Revision history for WWW-MetaForge
 
 {{$NEXT}}
-
- - INCOMPATIBLE: the ARC Raiders result classes follow the live API, so
-   code reading result attributes must be adapted. This release is 0.100
-   instead of 0.003 for that reason. Attributes in the old names are gone
-   unless listed as renamed:
-   - Item: renamed category to item_type, base_value to value, stats to
-     stat_block, crafting_requirements to components, recycle_yield to
-     recycle_components, last_updated to updated_at. Removed slug and
-     compatible_with. New: loadout_slots, icon, workbench, flavor_text,
-     subcategory, shield_type, loot_area, ammo_type, article, guide_url,
-     guide_links, locations, cosmetic, unlocks_weapon, recycle_from, mods,
-     dropped_by, relationships, created_at
-   - Arc: renamed last_updated to updated_at. Removed type, maps,
-     duration, cooldown, xp_reward, coin_reward. New: icon, image, data,
-     created_at
-   - Quest: renamed xp_reward to xp, last_updated to updated_at. Removed
-     type, reputation_reward, next_quest, prev_quest. New: granted_items,
-     created_at, locations, marker_category, image, guide_links,
-     guide_url, trader_name, sort_order, position, additional_rewards,
-     manifest
-   - Trader: removed description, location, last_refresh; only name and
-     inventory remain, and the inventory entries carry the API's own item
-     fields
-   - EventTimer: new region
-   - GameMapData MapMarker: new community, route_id, source_id
- - Tests pass on perls whose NV is a long double or quadmath, too
- - Add the Pendola Pass map (pendola-pass) to maps and map_display_names
- - Item: expose the API's used_in list, the items this item is a component of
- - Declare LWP::Protocol::https as a prerequisite; the API is HTTPS-only, so
-   without it a fresh install died with "LWP::Protocol::https not installed"
-   on the first request
- - Align the ARC Raiders result classes with the current live API response
-   format; this changes which attributes are available and may be
-   incompatible for code reading result fields:
-   - Item: item_type, value, stat_block
-   - Arc: simplified fields
-   - Quest: nested rewards, trader_name, xp
-   - Trader: inventory item fields
- - Add the riven-tides map
- - Add the CLI subcommands `map <map-id>` (GameMapData markers, --type filter)
-   and `trader <name>` (single-trader inventory)
- - Realign the Quest and Arc CLI commands with the live API; output of fields
-   the API never sent is dropped
- - Remove the --type option of `metaforge-arcraiders quests`: quests carry no
-   type in the API and the API ignores a type parameter, so it never
-   filtered anything
- - The quest examples in the POD of WWW::MetaForge::ArcRaiders::Request and
-   ::Result::Quest use parameters the API takes (id, search)
- - Add Result::Arc attribute `loot` (the CLI requests includeLoot=true) and
-   Result::Quest attribute `guide_url`; `guide_links` is dead upstream
- - Fix the CLI item lookup not sending includeComponents, which left the
-   crafting, sold-by and recycle sections empty
- - Fix the CLI accepting options it does not know: an unknown option, also a
-   global option behind the command (`items --json`), is an error with
-   "Unknown option" and exit 1. --json, --debug, --no-cache and --help go
-   before the command, as the help and the examples show
- - Fix Result::Quest::from_hashref reading camelCase keys the API does not
-   send
- - The pagination stops after 100 pages and dies with an error instead of
-   returning an incomplete answer
- - An API error names the method and the path of the request
- - The README names the cache directory and the maps that the code uses
- - The prerequisites name the distributions they come from: Types::Standard,
-   which the type constraints need, and HTTP::Message, which ships
-   HTTP::Request and HTTP::Response, so a fresh install loads the library
-   instead of failing on a missing module; t/cpanfile.t holds the list
- - map_data uses the user agent given to WWW::MetaForge::ArcRaiders, so an
-   injected user agent also serves the map requests
- - Items expose recycle_from, dropped_by, mods, locations, cosmetic,
-   relationships, guide_links, guide_url, flavor_text, subcategory,
-   ammo_type, shield_type, loot_area, article, unlocks_weapon and
-   created_at
- - `metaforge-arcraiders item` shows what an item is used in, what recycles
-   into it, which ARCs drop it, compatible mods or weapons, map locations,
-   cosmetic options and guide links
- - `metaforge-arcraiders items --category` and `--rarity` filter on the
-   server across all pages, matching the exact API value
- - Arc: add `data` with the ARC's variants; `metaforge-arcraiders arcs
-   --loot` requests includeLoot=true and lists the drops of each ARC with
-   their rarity under it, and (no loot drops) for an ARC without any;
-   `metaforge-arcraiders arc` shows whether an ARC flies and the rarity of
-   each drop
- - Quest: add `description`, `additional_rewards` and `manifest`;
-   `metaforge-arcraiders quest` shows the trader, prerequisites,
-   description, required and granted items by name and quantity, and all
-   rewards
- - Add Result::Ermal and the `ermal` method for Ermal's offers and permanent
-   services from the traders response, and the CLI command
-   `metaforge-arcraiders ermal`
- - Map markers: add `community`, `source_id` and `route_id`; `lootAreas` is
-   typed as a string; `metaforge-arcraiders map` flags community markers
- - Event timers follow the events-schedule format: Result::EventTimer and
-   its TimeSlot read only the epoch-millisecond records of /events-schedule;
-   next_time returns undef when no slot of the schedule window lies ahead;
-   with region => 'all' the timers are grouped per region and carry the new
-   attribute region
- - event_timers_cached and event_timers_raw keep the cached events schedule
-   until a timer that had a run ahead when it was fetched starts its last
-   one, then fetch it again, so a cached timer's next_time does not run out
-   while the API knows later runs; a TTL for event_timers still applies
- - The event_timers documentation lists the query parameters the live API
-   accepts (region, map, name)
- - The event command shows the date of each slot, takes map IDs for --map
-   and names the maps an event runs on when the given map does not match
- - metaforge-arcraiders events and event take --region (-r) to show the
-   schedule of another server region, or of all regions with the region on
-   each line; without it the API default (europe) applies
- - metaforge-arcraiders event lists the running and upcoming runs of an
-   event; runs that have ended are left out
- - Add the hideout: ->hideout returns each hideout station with what its
-   upgrade levels take, and the "hideout" command lists the stations or
-   shows one level by level
- - Add the weekly trials: ->weekly_trials returns the running, upcoming and
-   catalog trials and ->weekly_trials_window the window times; the "trials"
-   command shows them. A cached answer is kept only until the trial window
-   changes
- - Name MetaForge ARC Raiders (https://metaforge.app/arc-raiders) as the
-   data source in the README and in the POD of WWW::MetaForge,
-   WWW::MetaForge::GameMapData and metaforge-arcraiders, and list the newer
-   ARC Raiders data and commands there
- - Add an opt-in live API test (t/50-live-api.t, WWW_METAFORGE_USE_LIVE_API=1)
-   that checks every covered endpoint, the events schedule of all regions
-   included, and flags response keys missing from the fixtures
- - Fix the CLI output encoding: --json printed UTF-8 encoded twice, and
-   text run from Perl (new_with_cmd) printed Latin-1 bytes or warned
-   "Wide character"; every command now prints UTF-8 encoded exactly once
- - Fix the cache writing its JSON files UTF-8 encoded twice; they are now
-   encoded once and the file name carries the format version
-   (<endpoint>_<md5>.v2.json), so files of the old format are no longer read
-   and are fetched again, and clear removes both
- - Fix quests and quests_paginated dying on an id no quest carries: the API
-   answers it with 404 Not Found, they return an empty list as items and arcs
-   do; quests_raw still dies there
- - Fix the PARSED debug line counting one record for every response with an
-   envelope: it counts the entries of data, and the traders of /traders
- - Fix Cache clear('event_timers') also removing the event_timers_hourly
-   entries: clear($endpoint) removes the entries of exactly that endpoint,
-   every parameter set and both file formats
- - Add Cache get_entry, the stored entry with its timestamp, ignoring the
-   TTL; event_timers_hourly uses it instead of reading the cache file itself
- - Fix the CLI not decoding its arguments: `quest "Celeste’s Journals"` found
-   nothing and echoed the name double encoded; arguments and option values are
-   now decoded from UTF-8, and an argument that is not UTF-8 is an error
- - Fix `metaforge-arcraiders quest <name>` dying with "API request failed: 404":
-   the API answers a quest id it does not know with 404 Not Found, the command
-   then searches by name
- - `--json` output has sorted keys in every command
- - Fix metaforge-arcraiders documenting SUPPORT twice: its Discord, IRC and
-   repository links are under COMMUNITY, SUPPORT is generated once
- - Fix the POD and the usage messages of the commands naming the program
-   arcraiders: they name metaforge-arcraiders, the name it is installed under
- - Fix WWW::MetaForge::ArcRaiders and metaforge-arcraiders not compiling on
-   perls older than 5.24 (syntax error near "->@*")
- - Declare perl 5.12 as the minimum version, so the installer of an older
-   perl says so; the prerequisites of the command-line interface need it
- - Fix the error for an unknown option with a non-ASCII name, `--nöpe`,
-   reaching STDERR as a single Latin-1 byte: the output layers are now set
-   before the options are parsed, so the message is UTF-8
+ - INCOMPATIBLE: the ARC Raiders result classes follow the live API (this
+   release is 0.100 for that reason). Item, Arc, Quest and Trader attributes
+   are renamed, removed or new; Item: category is now item_type, base_value
+   value, stats stat_block; last_updated is now updated_at; Quest xp_reward is
+   now xp; a Trader keeps only name and inventory. Adapt code that reads
+   result attributes.
+ - New data: Item used_in, recycle_from, dropped_by, mods, locations and more;
+   Arc data and loot; Quest description, additional_rewards and manifest;
+   Result::Ermal and ->ermal; ->hideout; ->weekly_trials and
+   ->weekly_trials_window; map markers with community, source_id, route_id;
+   the maps riven-tides and pendola-pass.
+ - Event timers follow the events-schedule format and take region (also
+   'all'); cached timers are fetched again when their last run starts, so
+   next_time does not run out while the API knows later runs.
+ - New CLI commands map, trader, ermal, hideout and trials; item, arc, quest,
+   event and events show the new data; --region, --category and --rarity
+   (filtered on the server), arcs --loot; --json output has sorted keys.
+   The --type option of quests is gone: the API never filtered on it.
+ - The CLI rejects unknown options with "Unknown option" and exit 1; global
+   options go before the command.
+ - Fix the CLI output and cache files being UTF-8 encoded twice (old cache
+   files are fetched again), and CLI arguments not being decoded as UTF-8.
+ - Fix the CLI item lookup leaving crafting, sold-by and recycle empty, and
+   quest <name> dying on an unknown id; quests and quests_paginated return an
+   empty list for an id no quest carries.
+ - Fix Cache clear($endpoint) also removing entries of other endpoints; add
+   Cache get_entry.
+ - Pagination stops after 100 pages with an error, and an API error names the
+   method and the path of the request.
+ - map_data uses the injected user agent.
+ - Fix the program name in the POD and usage (metaforge-arcraiders), the
+   doubled SUPPORT section, and compiling on perls older than 5.24.
+ - Requirements: perl 5.12 is the minimum; LWP::Protocol::https, Types::Standard
+   and HTTP::Message are declared, so a fresh install loads and can reach the
+   HTTPS-only API.
+ - The README and POD name MetaForge ARC Raiders as the data source and list
+   the newer data and commands.
+ - Tests pass on perls with long double or quadmath NV; an opt-in live API
+   test (t/50-live-api.t, WWW_METAFORGE_USE_LIVE_API=1) checks every endpoint.
 
 0.002     2026-01-11 04:45:55Z
 
