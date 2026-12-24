@@ -1,6 +1,7 @@
 Revision history for WWW-MetaForge
 
 {{$NEXT}}
+ - Requires JSON::MaybeXS 1.004000, older ones fail at run time
  - INCOMPATIBLE: the ARC Raiders result classes follow the live API (this
    release is 0.100 for that reason). Item, Arc, Quest and Trader attributes
    are renamed, removed or new; Item: category is now item_type, base_value

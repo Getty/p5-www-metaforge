@@ -3,7 +3,7 @@ requires 'perl', '5.012';
 requires 'DateTime';
 requires 'Digest::MD5';
 requires 'HTTP::Message';
-requires 'JSON::MaybeXS', '1.000000';
+requires 'JSON::MaybeXS', '1.004000';
 requires 'LWP::Protocol::https';
 requires 'LWP::UserAgent';
 requires 'Moo';
@@ -17,5 +17,5 @@ requires 'URI';
 
 on test => sub {
   requires 'Capture::Tiny';
-  requires 'Test::More', '0.96';
+  requires 'Test::More', '0.98';
 };

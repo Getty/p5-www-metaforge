@@ -87,11 +87,12 @@ for my $module (@test) {
   ok($test{$module}, "$module is a declared test prerequisite");
 }
 
-# The tests run subtests without a plan of their own; the implicit
-# done_testing() there arrived in Test::More 0.96. perl 5.12 ships 0.94, so
-# the version is declared.
+# The tests run subtests without a plan of their own, and the CLI tests run
+# the script in a subprocess inside them. Test::More 0.96 takes the exit status
+# of that subprocess for that of the test and fails the subtest; 0.98 does not.
+# perl 5.12 ships 0.94, so the version is declared.
 my $test_more = $test_version{'Test::More'};
-cmp_ok(defined $test_more ? $test_more : 0, '>=', 0.96,
-  'cpanfile asks for Test::More 0.96, the first with subtests without a plan');
+cmp_ok(defined $test_more ? $test_more : 0, '>=', 0.98,
+  'cpanfile asks for Test::More 0.98, older ones fail the CLI subtests');
 
 done_testing;
