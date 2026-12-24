@@ -145,7 +145,11 @@ subtest 'calculate_base_requirements - multiple items' => sub {
 };
 
 subtest 'clear_items_cache works' => sub {
-  # Ensure cache is populated
+  # Only a caching API keeps the item index
+  my $api = WWW::MetaForge::ArcRaiders->new(
+    ua        => MockUA->new(fixtures_dir => "$FindBin::Bin/fixtures"),
+    cache_dir => tempdir(CLEANUP => 1),
+  );
   $api->find_item_by_name('Wires');
   ok($api->_items_cache, 'cache is populated');
 

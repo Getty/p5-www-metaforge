@@ -967,6 +967,7 @@ sub map_data_raw {
 sub clear_cache {
   my ($self, $endpoint) = @_;
   $self->cache->clear($endpoint);
+  $self->clear_items_cache if !defined $endpoint || $endpoint eq 'items';
 }
 
 =method clear_cache
@@ -974,11 +975,14 @@ sub clear_cache {
     $api->clear_cache('items');  # Clear specific endpoint
     $api->clear_cache;           # Clear all
 
-Clear cached responses.
+Clear cached responses. Clearing all of them or those of C<items> also drops
+the item index of L</find_item_by_name>.
 
 =cut
 
-# Internal cache for item lookups (populated on first use)
+# The item index for lookups, built from all items responses. It lives as long
+# as those do: no longer than the cache TTL of "items", counted from the oldest
+# of them, and not at all with the cache off.
 has _items_cache => (
   is      => 'rw',
   default => sub { undef },
@@ -986,19 +990,42 @@ has _items_cache => (
 
 sub _ensure_items_cache {
   my ($self) = @_;
-  return $self->_items_cache if $self->_items_cache;
+  my $index = $self->_items_cache;
+  my %params = (includeComponents => 'true');
+  if ($index) {
+    my $ttl = $self->cache->ttl->{items};
+    # A cache cleared directly, past clear_cache, takes the index with it
+    return $index
+      unless ($ttl && time() - $index->{fetched} > $ttl)
+      || ($index->{stored} && !$self->cache->get_entry('items', { %params, page => 1 }));
+    $self->_debug("CACHE STALE: item index");
+    $self->_items_cache(undef);
+  }
 
   $self->_debug("Loading all items for requirements calculation...");
-  my $items = $self->items_all(includeComponents => 'true');
+  my $items = $self->items_all(%params);
   my %by_name;
   my %by_id;
   for my $item (@$items) {
     $by_name{lc($item->name)} = $item;
     $by_id{$item->id} = $item;
   }
-  $self->_items_cache({ by_name => \%by_name, by_id => \%by_id, list => $items });
+  $index = { by_name => \%by_name, by_id => \%by_id, list => $items };
   $self->_debug("Loaded " . scalar(@$items) . " items");
-  return $self->_items_cache;
+
+  if ($self->use_cache) {
+    $index->{fetched} = time();
+    for (my $page = 1; my $entry = $self->cache->get_entry('items', { %params, page => $page }); $page++) {
+      $index->{stored} = 1;
+      $index->{fetched} = min($index->{fetched}, $entry->{timestamp} // 0);
+      # the last page loaded: older pages may be left behind it
+      my $pagination = $entry->{data}{pagination};
+      last unless $pagination && $pagination->{hasNextPage};
+    }
+    $self->_items_cache($index);
+  }
+
+  return $index;
 }
 
 sub find_item_by_name {
@@ -1007,12 +1034,30 @@ sub find_item_by_name {
   return $cache->{by_name}{lc($name)};
 }
 
+# A name lookup for one calculation: the items are loaded on its first use and
+# serve the whole calculation, also with the cache off
+sub _item_finder {
+  my ($self) = @_;
+  my $index;
+  return sub {
+    my ($name) = @_;
+    $index //= $self->_ensure_items_cache;
+    return $index->{by_name}{lc($name)};
+  };
+}
+
 =method find_item_by_name
 
     my $item = $api->find_item_by_name('Ferro I');
 
-Find an item by exact name (case-insensitive). Loads all items on first
-call for fast subsequent lookups.
+Find an item by exact name (case-insensitive). The first call loads all items
+into an index, which serves the following lookups as long as the cache would
+serve the items responses: the TTL of C<items> in L<WWW::MetaForge::Cache/ttl>,
+counted from when they were fetched, and without a TTL until L</clear_cache> or
+L</clear_items_cache>. Clearing C<items> in L</cache> itself drops it as well.
+A failure to load them again dies. With C<use_cache> off nothing is kept: every
+call of this method, C<find_item_by_id> or a C<calculate_*> method loads all
+items (once per call).
 
 =cut
 
@@ -1036,12 +1081,13 @@ sub calculate_requirements {
 
   my %total;
   my @missing;
+  my $find = $self->_item_finder;
 
   for my $req (@$items) {
     my $name = $req->{item} // $req->{name};
     my $count = $req->{count} // $req->{quantity} // 1;
 
-    my $item = $self->find_item_by_name($name);
+    my $item = $find->($name);
     unless ($item) {
       push @missing, { item => $name, count => $count, reason => 'not_found' };
       next;
@@ -1063,7 +1109,7 @@ sub calculate_requirements {
   # Resolve total to item objects
   my @requirements;
   for my $name (sort keys %total) {
-    my $item = $self->find_item_by_name($name);
+    my $item = $find->($name);
     if ($item) {
       push @requirements, { item => $item, count => $total{$name} };
     } else {
@@ -1114,6 +1160,7 @@ sub calculate_base_requirements {
 
   my %total;
   my @missing;
+  my $find = $self->_item_finder;
   my %seen;  # Track items being processed to detect cycles
 
   my $resolve;
@@ -1125,7 +1172,7 @@ sub calculate_base_requirements {
       return;
     }
 
-    my $item = $self->find_item_by_name($name);
+    my $item = $find->($name);
     unless ($item) {
       push @missing, { item => $name, count => $count, reason => 'not_found' };
       return;
@@ -1166,7 +1213,7 @@ sub calculate_base_requirements {
   # Resolve total to item objects
   my @requirements;
   for my $name (sort keys %total) {
-    my $item = $self->find_item_by_name($name);
+    my $item = $find->($name);
     if ($item) {
       push @requirements, { item => $item, count => $total{$name} };
     } else {

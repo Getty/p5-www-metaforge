@@ -28,6 +28,10 @@ Revision history for WWW-MetaForge
    empty list for an id no quest carries.
  - Fix Cache clear($endpoint) also removing entries of other endpoints; add
    Cache get_entry.
+ - The item index of find_item_* and calculate_* lives as long as the cached
+   items responses (their TTL; clear_cache drops it too), and with use_cache
+   off each call loads the items anew, so a long-running program sees new items
+   and upstream failures.
  - Pagination stops after 100 pages with an error, and an API error names the
    method and the path of the request.
  - map_data uses the injected user agent.
