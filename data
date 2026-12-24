@@ -1,0 +1,15 @@
+---
+class: standard
+completed: 2026-12-24T20:30:01Z
+created: 2026-12-24T18:17:50Z
+id: 55
+priority: medium
+started: 2026-12-24T18:25:25Z
+status: done
+title: calculate_requirements keeps all items in memory until the process ends
+updated: 2026-12-24T20:30:01Z
+---
+
+Found from MCP::ArcRaiders: `_items_cache` is never renewed in a long-running server, so new items never appear, and an upstream failure is hidden: with the upstream answering 503 the running server still returns 200 from this cache, a fresh one fails. Give it the same lifetime as the cache of the other requests.
+
+Uncommitted in worktree nacht: the item index lives as long as the cached items responses (ttl of items, oldest page), clear_cache drops it, use_cache=0 keeps nothing (once per call). Note: with no TTL for items (the default, also MCP::ArcRaiders, which sets only traders) neither responses nor index expire, so MCP needs ttl items to see new items - for the p5-mcp-arcraiders board.
